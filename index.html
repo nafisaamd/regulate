@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#b8c5b0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Regulate">
+<meta name="description" content="A quiet companion for nervous system regulation.">
+<link rel="manifest" href="./manifest.json">
+<title>Regulate — your quiet companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #b8c5b0; --sage-light: #dde5d9; --sage-dark: #7a9170;
+    --cream: #f5f0e8; --warm-white: #faf8f4; --stone: #8a8478;
+    --deep: #3d3a35; --blush: #e8d5c4; --blush-dark: #c9a98a; --text: #4a4540;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'DM Sans',sans-serif; background:var(--warm-white); color:var(--text); min-height:100vh; overflow-x:hidden; }
+  body::before { content:''; position:fixed; inset:0; background: radial-gradient(ellipse at 20% 20%,rgba(184,197,176,.18) 0%,transparent 60%), radial-gradient(ellipse at 80% 80%,rgba(232,213,196,.2) 0%,transparent 60%); pointer-events:none; z-index:0; }
+  .app { position:relative; z-index:1; max-width:420px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+
+  /* ── OVERLAY BASE ── */
+  .overlay { position:fixed; inset:0; z-index:200; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 32px; text-align:center; background:var(--warm-white); }
+  .overlay.hidden { display:none; }
+
+  /* ── ONBOARDING ── */
+  .ob-slide { display:none; flex-direction:column; align-items:center; animation:fadeIn .5s ease; }
+  .ob-slide.active { display:flex; }
+  .ob-icon { font-size:56px; margin-bottom:28px; }
+  .ob-title { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:300; color:var(--deep); margin-bottom:16px; line-height:1.3; }
+  .ob-title em { font-style:italic; color:var(--sage-dark); }
+  .ob-body { font-size:14px; color:var(--stone); line-height:1.85; max-width:300px; margin-bottom:28px; }
+  .ob-name-input { width:100%; max-width:280px; border:none; border-bottom:2px solid var(--sage-light); padding:10px 4px; font-family:'Cormorant Garamond',serif; font-size:22px; text-align:center; background:transparent; outline:none; color:var(--deep); margin-bottom:28px; transition:border-color .25s; }
+  .ob-name-input:focus { border-bottom-color:var(--sage-dark); }
+  .ob-name-input::placeholder { color:var(--sage-light); }
+  .ob-dots { display:flex; gap:8px; margin-bottom:28px; }
+  .ob-dot { width:7px; height:7px; border-radius:50%; background:var(--sage-light); transition:background .3s; }
+  .ob-dot.active { background:var(--sage-dark); }
+  .ob-btn { padding:14px 44px; background:var(--sage); border:none; border-radius:30px; color:white; font-family:'DM Sans',sans-serif; font-size:14px; letter-spacing:.04em; cursor:pointer; transition:background .25s; }
+  .ob-btn:hover { background:var(--sage-dark); }
+  .ob-skip { background:transparent; border:none; color:var(--stone); font-size:12px; margin-top:16px; cursor:pointer; font-family:'DM Sans',sans-serif; text-decoration:underline; }
+
+  /* ── PIN OVERLAY ── */
+  .pin-title { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:300; color:var(--deep); margin-bottom:8px; }
+  .pin-title em { font-style:italic; color:var(--sage-dark); }
+  .pin-sub { font-size:13px; color:var(--stone); margin-bottom:28px; line-height:1.6; }
+  .pin-dots { display:flex; gap:14px; margin-bottom:28px; }
+  .pin-dot { width:14px; height:14px; border-radius:50%; border:2px solid var(--sage); background:transparent; transition:background .2s; }
+  .pin-dot.filled { background:var(--sage); }
+  .pin-pad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:240px; }
+  .pin-key { padding:16px; border:1.5px solid var(--sage-light); background:transparent; border-radius:14px; font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--deep); cursor:pointer; transition:all .2s; }
+  .pin-key:hover { background:var(--sage-light); }
+  .pin-key.del { font-family:'DM Sans',sans-serif; font-size:16px; color:var(--stone); }
+  .pin-error { font-size:12px; color:var(--blush-dark); margin-top:14px; min-height:18px; }
+  .pin-forgot { background:transparent; border:none; color:var(--stone); font-size:11px; margin-top:16px; cursor:pointer; font-family:'DM Sans',sans-serif; text-decoration:underline; }
+
+  /* ── HEADER ── */
+  header { padding:36px 28px 20px; text-align:center; }
+  .logo { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:300; letter-spacing:.08em; color:var(--deep); }
+  .logo span { color:var(--sage-dark); font-style:italic; }
+  .tagline { font-size:12px; color:var(--stone); letter-spacing:.12em; text-transform:uppercase; margin-top:4px; }
+
+  /* ── NAV ── */
+  nav { display:flex; justify-content:center; gap:5px; padding:0 16px 24px; }
+  .nav-btn { flex:1; padding:9px 3px; border:1.5px solid var(--sage-light); background:transparent; border-radius:24px; font-family:'DM Sans',sans-serif; font-size:10px; letter-spacing:.03em; color:var(--stone); cursor:pointer; transition:all .3s ease; text-transform:uppercase; }
+  .nav-btn.active { background:var(--sage); border-color:var(--sage); color:white; }
+  .nav-btn:hover:not(.active) { border-color:var(--sage); color:var(--sage-dark); }
+
+  /* ── SCREENS ── */
+  .screen { display:none; padding:0 24px 60px; animation:fadeIn .4s ease; }
+  .screen.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+
+  /* ── CARDS ── */
+  .card { background:white; border-radius:20px; padding:24px; margin-bottom:16px; box-shadow:0 2px 16px rgba(0,0,0,.04); border:1px solid rgba(184,197,176,.2); }
+  .card-title { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:400; color:var(--deep); margin-bottom:6px; }
+  .card-sub { font-size:12px; color:var(--stone); line-height:1.6; margin-bottom:18px; }
+
+  /* ── CHECK-IN ── */
+  .greeting { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:300; color:var(--deep); margin-bottom:4px; }
+  .greeting em { font-style:italic; color:var(--sage-dark); }
+  .check-question { font-size:13px; color:var(--stone); margin-bottom:20px; line-height:1.6; }
+  .stomach-viz { display:flex; justify-content:center; margin:20px 0; }
+  .stomach-ring { width:90px; height:90px; border-radius:50%; border:2px solid var(--sage-light); display:flex; align-items:center; justify-content:center; transition:all .5s ease; }
+  .stomach-ring.calm { border-color:var(--sage); box-shadow:0 0 0 8px rgba(184,197,176,.15); }
+  .stomach-ring.tense { border-color:var(--blush-dark); box-shadow:0 0 0 8px rgba(201,169,138,.15); }
+  .stomach-inner { width:60px; height:60px; border-radius:50%; background:var(--sage-light); transition:background .5s ease; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .stomach-ring.tense .stomach-inner { background:var(--blush); }
+  .feeling-scale { display:flex; justify-content:space-between; gap:8px; margin:16px 0; }
+  .feeling-btn { flex:1; padding:10px 4px; border:1.5px solid var(--sage-light); background:transparent; border-radius:14px; font-size:11px; color:var(--stone); cursor:pointer; transition:all .25s; text-align:center; font-family:'DM Sans',sans-serif; }
+  .feeling-btn:hover { border-color:var(--sage); }
+  .feeling-btn.selected { background:var(--sage); border-color:var(--sage); color:white; }
+  .feeling-btn .emoji { display:block; font-size:18px; margin-bottom:3px; }
+  .checkin-note { width:100%; border:1.5px solid var(--sage-light); border-radius:14px; padding:12px 14px; font-family:'DM Sans',sans-serif; font-size:13px; color:var(--text); resize:none; background:var(--warm-white); outline:none; transition:border-color .25s; margin-top:12px; min-height:70px; }
+  .checkin-note:focus { border-color:var(--sage); }
+  .save-btn { width:100%; padding:14px; background:var(--sage); border:none; border-radius:16px; color:white; font-family:'DM Sans',sans-serif; font-size:14px; letter-spacing:.04em; cursor:pointer; margin-top:14px; transition:all .25s; }
+  .save-btn:hover { background:var(--sage-dark); }
+  .streak-row { display:flex; align-items:center; gap:10px; padding:14px 18px; background:var(--cream); border-radius:14px; margin-bottom:16px; }
+  .streak-num { font-family:'Cormorant Garamond',serif; font-size:32px; color:var(--sage-dark); }
+  .streak-label { font-size:12px; color:var(--stone); line-height:1.4; }
+
+  /* ── MOOD CHART ── */
+  .chart-wrap { margin-top:20px; }
+  .chart-title { font-family:'Cormorant Garamond',serif; font-size:16px; color:var(--stone); font-style:italic; margin-bottom:14px; }
+  .chart-bars { display:flex; align-items:flex-end; gap:6px; height:80px; }
+  .chart-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; }
+  .chart-bar-wrap { flex:1; display:flex; align-items:flex-end; width:100%; height:72px; }
+  .chart-bar { width:100%; border-radius:6px 6px 0 0; transition:height .5s ease; min-height:4px; }
+  .chart-bar.calm { background:var(--sage); }
+  .chart-bar.mild { background:var(--sage-light); border:1px solid var(--sage); }
+  .chart-bar.tense { background:var(--blush-dark); opacity:.75; }
+  .chart-bar.spike { background:#c08060; }
+  .chart-bar.none { background:var(--sage-light); opacity:.25; }
+  .chart-label { font-size:9px; color:var(--stone); text-transform:uppercase; letter-spacing:.04em; }
+  .chart-legend { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+  .legend-item { display:flex; align-items:center; gap:5px; font-size:10px; color:var(--stone); }
+  .legend-dot { width:8px; height:8px; border-radius:50%; }
+
+  /* ── BREATHING ── */
+  .breath-container { display:flex; flex-direction:column; align-items:center; padding:10px 0 20px; }
+  .breath-ring-outer { width:160px; height:160px; border-radius:50%; border:1px solid var(--sage-light); display:flex; align-items:center; justify-content:center; margin:10px 0 20px; }
+  .breath-ring-inner { width:110px; height:110px; border-radius:50%; background:var(--sage-light); display:flex; align-items:center; justify-content:center; flex-direction:column; }
+  .breath-ring-inner.expanding { animation:expand var(--b-in,4s) ease-in-out forwards; }
+  .breath-ring-inner.holding { transform:scale(1.25); }
+  .breath-ring-inner.contracting { animation:contract var(--b-out,6s) ease-in-out forwards; }
+  @keyframes expand { from{transform:scale(1)}to{transform:scale(1.25)} }
+  @keyframes contract { from{transform:scale(1.25)}to{transform:scale(1)} }
+  .breath-phase { font-family:'Cormorant Garamond',serif; font-size:15px; color:var(--deep); font-style:italic; }
+  .breath-count { font-size:28px; font-weight:300; color:var(--sage-dark); }
+  .breath-instruction { font-size:13px; color:var(--stone); text-align:center; line-height:1.6; margin-bottom:20px; max-width:280px; }
+  .breath-controls { display:flex; gap:12px; }
+  .breath-start { padding:13px 32px; background:var(--sage); border:none; border-radius:30px; color:white; font-family:'DM Sans',sans-serif; font-size:13px; letter-spacing:.06em; cursor:pointer; transition:all .25s; text-transform:uppercase; }
+  .breath-start:hover { background:var(--sage-dark); }
+  .breath-pattern-row { display:flex; gap:5px; margin:12px 0; }
+  .pattern-chip { flex:1; padding:8px 3px; border:1.5px solid var(--sage-light); background:transparent; border-radius:10px; font-size:10px; color:var(--stone); cursor:pointer; text-align:center; font-family:'DM Sans',sans-serif; transition:all .2s; line-height:1.4; }
+  .pattern-chip.active { background:var(--sage-light); border-color:var(--sage); color:var(--deep); }
+
+  /* ── GROUNDING ── */
+  .grounding-card { background:white; border-radius:20px; padding:24px; margin-bottom:16px; box-shadow:0 2px 16px rgba(0,0,0,.04); border:1px solid rgba(184,197,176,.2); }
+  .technique-header { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .technique-icon { width:42px; height:42px; border-radius:12px; background:var(--cream); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .technique-name { font-family:'Cormorant Garamond',serif; font-size:18px; color:var(--deep); }
+  .technique-desc { font-size:12px; color:var(--stone); line-height:1.7; margin-bottom:14px; }
+  .technique-steps { display:flex; flex-direction:column; gap:8px; }
+  .step-item { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; background:var(--warm-white); border-radius:10px; font-size:12px; color:var(--text); line-height:1.5; cursor:pointer; transition:background .2s; border:1.5px solid transparent; user-select:none; }
+  .step-item:hover { background:var(--sage-light); }
+  .step-item.done { border-color:var(--sage); background:rgba(184,197,176,.15); }
+  .step-num { width:20px; height:20px; border-radius:50%; background:var(--sage-light); display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--sage-dark); flex-shrink:0; transition:all .2s; }
+  .step-item.done .step-num { background:var(--sage); color:white; }
+
+  /* ── JOURNAL ── */
+  .journal-locked { text-align:center; padding:20px 0; }
+  .journal-locked-icon { font-size:36px; margin-bottom:12px; }
+  .journal-locked-text { font-family:'Cormorant Garamond',serif; font-size:18px; color:var(--deep); margin-bottom:6px; }
+  .journal-locked-sub { font-size:12px; color:var(--stone); margin-bottom:20px; }
+  .journal-unlock-btn { padding:12px 28px; background:var(--sage); border:none; border-radius:20px; color:white; font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer; transition:background .25s; }
+  .journal-unlock-btn:hover { background:var(--sage-dark); }
+  .journal-prompt { font-family:'Cormorant Garamond',serif; font-size:17px; color:var(--deep); font-style:italic; line-height:1.6; margin-bottom:14px; }
+  .journal-area { width:100%; border:1.5px solid var(--sage-light); border-radius:14px; padding:14px 16px; font-family:'Cormorant Garamond',serif; font-size:16px; color:var(--text); resize:none; background:var(--warm-white); outline:none; transition:border-color .25s; min-height:120px; line-height:1.7; }
+  .journal-area:focus { border-color:var(--sage); }
+  .journal-meta { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+  .word-count { font-size:11px; color:var(--stone); }
+  .journal-save { padding:10px 22px; background:var(--sage); border:none; border-radius:20px; color:white; font-family:'DM Sans',sans-serif; font-size:12px; cursor:pointer; transition:all .25s; }
+  .journal-save:hover { background:var(--sage-dark); }
+  .prompt-refresh { display:flex; align-items:center; gap:6px; background:transparent; border:none; color:var(--sage-dark); font-size:12px; cursor:pointer; padding:6px 0; font-family:'DM Sans',sans-serif; margin-bottom:14px; }
+  .entries-section { margin-top:24px; }
+  .entries-title { font-family:'Cormorant Garamond',serif; font-size:16px; color:var(--stone); margin-bottom:12px; font-style:italic; }
+  .entry-item { background:white; border-radius:14px; padding:14px 16px; margin-bottom:10px; border:1px solid rgba(184,197,176,.2); }
+  .entry-date { font-size:10px; color:var(--stone); margin-bottom:6px; text-transform:uppercase; letter-spacing:.08em; }
+  .entry-preview { font-size:13px; color:var(--text); line-height:1.5; }
+  .journal-lock-row { display:flex; justify-content:flex-end; margin-bottom:6px; }
+  .lock-toggle-btn { background:transparent; border:none; font-size:11px; color:var(--stone); cursor:pointer; font-family:'DM Sans',sans-serif; display:flex; align-items:center; gap:4px; }
+
+  /* ── SETTINGS ── */
+  .settings-section { margin-bottom:20px; }
+  .settings-label { font-size:11px; color:var(--stone); text-transform:uppercase; letter-spacing:.1em; margin-bottom:12px; }
+  .settings-row { display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--sage-light); }
+  .settings-row:last-child { border-bottom:none; }
+  .settings-row-label { font-size:13px; color:var(--deep); }
+  .settings-row-sub { font-size:11px; color:var(--stone); margin-top:2px; }
+  .toggle { width:44px; height:24px; background:var(--sage-light); border-radius:12px; position:relative; cursor:pointer; transition:background .25s; border:none; flex-shrink:0; }
+  .toggle.on { background:var(--sage); }
+  .toggle::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:white; transition:transform .25s; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  .toggle.on::after { transform:translateX(20px); }
+  .time-select { border:1.5px solid var(--sage-light); border-radius:10px; padding:7px 10px; font-family:'DM Sans',sans-serif; font-size:12px; color:var(--deep); background:var(--warm-white); outline:none; cursor:pointer; }
+  .settings-btn { padding:10px 20px; border:1.5px solid var(--sage-light); background:transparent; border-radius:14px; font-family:'DM Sans',sans-serif; font-size:12px; color:var(--stone); cursor:pointer; transition:all .2s; }
+  .settings-btn:hover { border-color:var(--sage); color:var(--sage-dark); }
+  .settings-btn.danger { border-color:var(--blush-dark); color:var(--blush-dark); }
+  .settings-btn.danger:hover { background:var(--blush); }
+  .name-edit-input { border:none; border-bottom:1.5px solid var(--sage-light); background:transparent; font-family:'DM Sans',sans-serif; font-size:13px; color:var(--deep); outline:none; padding:4px 6px; width:140px; text-align:right; }
+  .name-edit-input:focus { border-bottom-color:var(--sage-dark); }
+
+  /* ── ABOUT ── */
+  .about-heading { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:300; color:var(--deep); margin-bottom:10px; }
+  .about-heading em { font-style:italic; color:var(--sage-dark); }
+  .about-body { font-size:13px; color:var(--stone); line-height:1.8; margin-bottom:14px; }
+  .science-item { display:flex; gap:14px; padding:14px 16px; background:var(--cream); border-radius:14px; margin-bottom:10px; }
+  .science-icon { font-size:22px; flex-shrink:0; margin-top:2px; }
+  .science-text { font-size:12px; color:var(--text); line-height:1.7; }
+  .science-text strong { color:var(--deep); display:block; margin-bottom:3px; font-size:13px; }
+  .about-note { font-size:11px; color:var(--stone); line-height:1.7; padding:14px 16px; border:1px dashed var(--sage-light); border-radius:12px; margin-top:6px; }
+
+  /* ── TOAST ── */
+  .toast { position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--deep); color:white; padding:12px 24px; border-radius:30px; font-size:13px; opacity:0; transition:all .3s ease; pointer-events:none; z-index:999; white-space:nowrap; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .divider { height:1px; background:var(--sage-light); margin:6px 0 16px; }
+</style>
+</head>
+<body>
+
+<!-- ══ ONBOARDING ══ -->
+<div class="overlay" id="onboarding">
+  <div class="ob-slide active" id="ob-0">
+    <div class="ob-icon">🌿</div>
+    <div class="ob-title">Welcome to <em>Regulate</em></div>
+    <div class="ob-body">A quiet companion built to help you work with your nervous system — not against it. No noise, no pressure.</div>
+  </div>
+  <div class="ob-slide" id="ob-1">
+    <div class="ob-icon">🫁</div>
+    <div class="ob-title">Your <em>stomach</em> knows</div>
+    <div class="ob-body">The gut and brain are in constant conversation. When anxiety spikes, it often shows up in your stomach first. This app helps you notice, breathe, ground, and journal — gently.</div>
+  </div>
+  <div class="ob-slide" id="ob-2">
+    <div class="ob-icon">👤</div>
+    <div class="ob-title">What shall we <em>call you?</em></div>
+    <div class="ob-body">Entirely optional. Leave it blank if you prefer.</div>
+    <input class="ob-name-input" id="obNameInput" type="text" placeholder="Your name" autocomplete="off" maxlength="30">
+  </div>
+  <div class="ob-slide" id="ob-3">
+    <div class="ob-icon">✨</div>
+    <div class="ob-title">Four simple <em>tools</em></div>
+    <div class="ob-body">Check in daily. Breathe with guided patterns. Ground yourself when a spike hits. Journal to spot patterns over time.</div>
+  </div>
+  <div class="ob-dots">
+    <div class="ob-dot active" id="dot-0"></div>
+    <div class="ob-dot" id="dot-1"></div>
+    <div class="ob-dot" id="dot-2"></div>
+    <div class="ob-dot" id="dot-3"></div>
+  </div>
+  <button class="ob-btn" id="obBtn" onclick="obNext()">Next</button>
+  <button class="ob-skip" onclick="finishOnboarding()">Skip intro</button>
+</div>
+
+<!-- ══ PIN OVERLAY ══ -->
+<div class="overlay hidden" id="pinOverlay">
+  <div class="pin-title" id="pinTitle">Journal is <em>locked</em></div>
+  <div class="pin-sub" id="pinSub">Enter your 4-digit PIN to continue</div>
+  <div class="pin-dots" id="pinDots">
+    <div class="pin-dot" id="pd0"></div>
+    <div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div>
+    <div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="pin-pad">
+    <button class="pin-key" onclick="pinKey('1')">1</button>
+    <button class="pin-key" onclick="pinKey('2')">2</button>
+    <button class="pin-key" onclick="pinKey('3')">3</button>
+    <button class="pin-key" onclick="pinKey('4')">4</button>
+    <button class="pin-key" onclick="pinKey('5')">5</button>
+    <button class="pin-key" onclick="pinKey('6')">6</button>
+    <button class="pin-key" onclick="pinKey('7')">7</button>
+    <button class="pin-key" onclick="pinKey('8')">8</button>
+    <button class="pin-key" onclick="pinKey('9')">9</button>
+    <button class="pin-key" style="visibility:hidden"></button>
+    <button class="pin-key" onclick="pinKey('0')">0</button>
+    <button class="pin-key del" onclick="pinDel()">⌫</button>
+  </div>
+  <div class="pin-error" id="pinError"></div>
+  <button class="pin-forgot" id="pinForgot" onclick="pinForgotFlow()">Forgot PIN?</button>
+</div>
+
+<!-- ══ APP ══ -->
+<div class="app">
+  <header>
+    <div class="logo">regu<span>late</span></div>
+    <div class="tagline" id="mainTagline">your quiet companion</div>
+  </header>
+  <nav>
+    <button class="nav-btn active" onclick="showScreen('checkin',this)">Check in</button>
+    <button class="nav-btn" onclick="showScreen('breathe',this)">Breathe</button>
+    <button class="nav-btn" onclick="showScreen('ground',this)">Ground</button>
+    <button class="nav-btn" onclick="showScreen('journal',this)">Journal</button>
+    <button class="nav-btn" onclick="showScreen('settings',this)">Settings</button>
+  </nav>
+
+  <!-- CHECK-IN -->
+  <div class="screen active" id="screen-checkin">
+    <p class="greeting" id="checkinGreeting">How is your <em>stomach</em> right now?</p>
+    <p class="check-question">Take a moment. Place a hand there if you can. What do you notice?</p>
+    <div class="stomach-viz">
+      <div class="stomach-ring" id="stomachRing"><div class="stomach-inner">🌿</div></div>
+    </div>
+    <div class="feeling-scale">
+      <button class="feeling-btn" onclick="selectFeeling(this,'calm','🌿')"><span class="emoji">😌</span>Calm</button>
+      <button class="feeling-btn" onclick="selectFeeling(this,'mild','🌿')"><span class="emoji">😶</span>Mild</button>
+      <button class="feeling-btn" onclick="selectFeeling(this,'tense','🫁')"><span class="emoji">😟</span>Tense</button>
+      <button class="feeling-btn" onclick="selectFeeling(this,'spike','🔥')"><span class="emoji">😰</span>Spike</button>
+    </div>
+    <textarea class="checkin-note" id="checkinNote" placeholder="Anything happening right now? (optional)" autocomplete="off" data-form-type="other" data-lpignore="true"></textarea>
+    <button class="save-btn" onclick="saveCheckin()">Save check-in</button>
+    <div style="margin-top:20px">
+      <div class="streak-row">
+        <div class="streak-num" id="streakNum">0</div>
+        <div>
+          <div class="streak-label" style="font-weight:400;color:var(--deep)">day streak</div>
+          <div class="streak-label" id="streakMessage">Keep showing up for yourself 🌱</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">last 7 days</div>
+        <div class="chart-bars" id="moodChart"></div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--sage)"></div>Calm</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--sage-light);border:1px solid var(--sage)"></div>Mild</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--blush-dark);opacity:.75"></div>Tense</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#c08060"></div>Spike</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BREATHE -->
+  <div class="screen" id="screen-breathe">
+    <div class="card">
+      <div class="card-title">Breathing</div>
+      <div class="card-sub">A long exhale activates your parasympathetic nervous system — directly calming the gut response.</div>
+      <div class="breath-pattern-row">
+        <button class="pattern-chip active" onclick="selectPattern(this)" data-in="4" data-hold="0" data-out="6">4–6<br><span style="font-size:9px;color:var(--stone)">calming</span></button>
+        <button class="pattern-chip" onclick="selectPattern(this)" data-in="4" data-hold="4" data-out="6">4–4–6<br><span style="font-size:9px;color:var(--stone)">grounding</span></button>
+        <button class="pattern-chip" onclick="selectPattern(this)" data-in="4" data-hold="7" data-out="8">4–7–8<br><span style="font-size:9px;color:var(--stone)">deep rest</span></button>
+        <button class="pattern-chip" onclick="selectPattern(this)" data-in="4" data-hold="4" data-out="4">4–4–4<br><span style="font-size:9px;color:var(--stone)">box</span></button>
+      </div>
+      <div class="breath-container">
+        <div class="breath-ring-outer">
+          <div class="breath-ring-inner" id="breathCircle">
+            <div class="breath-phase" id="breathPhase">ready</div>
+            <div class="breath-count" id="breathCount">—</div>
+          </div>
+        </div>
+        <p class="breath-instruction" id="breathInstruction">Press start and breathe with the circle. The long exhale is the most important part.</p>
+        <div class="breath-controls">
+          <button class="breath-start" id="breathBtn" onclick="toggleBreath()">Begin</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Hand on stomach</div>
+      <div class="card-sub">Place your warm palm over your stomach as you breathe. Warm pressure signals safety to your nervous system. Feel it soften with each exhale.</div>
+    </div>
+  </div>
+
+  <!-- GROUND -->
+  <div class="screen" id="screen-ground">
+    <div class="grounding-card">
+      <div class="technique-header"><div class="technique-icon">👁️</div><div><div class="technique-name">5-4-3-2-1</div><div style="font-size:11px;color:var(--stone)">Sensory grounding</div></div></div>
+      <div class="technique-desc">Pulls your nervous system back into the present moment. Tap each step as you complete it.</div>
+      <div class="technique-steps">
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">5</div><div>Name <strong>5 things</strong> you can see right now</div></div>
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">4</div><div>Name <strong>4 things</strong> you can physically feel</div></div>
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">3</div><div>Name <strong>3 things</strong> you can hear</div></div>
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">2</div><div>Name <strong>2 things</strong> you can smell</div></div>
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">1</div><div>Name <strong>1 thing</strong> you can taste</div></div>
+      </div>
+    </div>
+    <div class="grounding-card">
+      <div class="technique-header"><div class="technique-icon">🦶</div><div><div class="technique-name">Feet & floor</div><div style="font-size:11px;color:var(--stone)">Physical anchoring</div></div></div>
+      <div class="technique-desc">Press your feet firmly into the ground. Feel the weight of your body held by the earth.</div>
+      <div class="technique-steps">
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">1</div><div>Both feet flat on the floor. Press down firmly.</div></div>
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">2</div><div>Notice the texture — hard? soft? warm? cool?</div></div>
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">3</div><div>Say quietly: <em>"I am here. I am safe right now."</em></div></div>
+      </div>
+    </div>
+    <div class="grounding-card">
+      <div class="technique-header"><div class="technique-icon">🧊</div><div><div class="technique-name">Cold & texture</div><div style="font-size:11px;color:var(--stone)">Sensory interrupt</div></div></div>
+      <div class="technique-desc">Hold something cold or textured to interrupt the anxiety loop.</div>
+      <div class="technique-steps">
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">1</div><div>Grab something cold (water bottle, ice) or textured</div></div>
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">2</div><div>Focus entirely on the sensation for 30 seconds</div></div>
+        <div class="step-item" onclick="toggleStep(this)"><div class="step-num">3</div><div>Take a slow breath out as you hold it</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOURNAL -->
+  <div class="screen" id="screen-journal">
+    <!-- Locked state -->
+    <div id="journalLocked" class="card" style="display:none">
+      <div class="journal-locked">
+        <div class="journal-locked-icon">🔒</div>
+        <div class="journal-locked-text">Journal is locked</div>
+        <div class="journal-locked-sub">Your entries are protected with a PIN</div>
+        <button class="journal-unlock-btn" onclick="showPinOverlay('unlock')">Unlock journal</button>
+      </div>
+    </div>
+    <!-- Unlocked state -->
+    <div id="journalUnlocked" style="display:block">
+      <div class="card">
+        <div class="journal-lock-row">
+          <button class="lock-toggle-btn" id="lockToggleBtn" onclick="handleLockToggle()">🔓 Set PIN lock</button>
+        </div>
+        <div class="card-title">Trigger journal</div>
+        <div class="card-sub">You don't need to fix anything here. Just notice. Over time, patterns emerge on their own.</div>
+        <div class="divider"></div>
+        <div class="journal-prompt" id="journalPrompt">"What was happening just before the feeling arrived?"</div>
+        <button class="prompt-refresh" onclick="refreshPrompt()">↻ different prompt</button>
+        <textarea class="journal-area" id="journalText" placeholder="Write freely. There's no wrong answer." oninput="updateWordCount()"
+          autocomplete="off" autocorrect="off" autocapitalize="sentences"
+          data-form-type="other" data-lpignore="true" data-1p-ignore="true"
+          name="regulate-journal-x7k2"></textarea>
+        <div class="journal-meta">
+          <span class="word-count" id="wordCount">0 words</span>
+          <button class="journal-save" onclick="saveEntry()">Save entry</button>
+        </div>
+      </div>
+      <div class="entries-section" id="entriesSection" style="display:none">
+        <div class="entries-title">recent entries</div>
+        <div id="entriesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="screen" id="screen-settings">
+    <div class="card">
+      <div class="card-title">Settings</div>
+      <div class="divider"></div>
+
+      <div class="settings-label">Profile</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Your name</div><div class="settings-row-sub">Used in your daily greeting</div></div>
+        <input class="name-edit-input" id="nameEditInput" type="text" placeholder="Add name" autocomplete="off" maxlength="30" onchange="saveName()">
+      </div>
+
+      <div class="settings-label" style="margin-top:20px">Reminders</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Daily check-in reminder</div><div class="settings-row-sub" id="notifStatusText">Off</div></div>
+        <button class="toggle" id="notifToggle" onclick="toggleNotifications()"></button>
+      </div>
+      <div class="settings-row" id="reminderTimeRow" style="display:none">
+        <div><div class="settings-row-label">Reminder time</div></div>
+        <input type="time" class="time-select" id="reminderTime" value="08:00" onchange="saveReminderTime()">
+      </div>
+
+      <div class="settings-label" style="margin-top:20px">Journal</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">PIN lock</div><div class="settings-row-sub" id="pinStatusText">Not set</div></div>
+        <button class="settings-btn" id="pinSettingsBtn" onclick="openPinSettings()">Set PIN</button>
+      </div>
+
+      <div class="settings-label" style="margin-top:20px">Data</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Clear all data</div><div class="settings-row-sub">Streak, check-ins, journal entries</div></div>
+        <button class="settings-btn danger" onclick="confirmReset()">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="about-heading">About <em>Regulate</em></div>
+      <div class="about-body">Regulate was born from a personal experience of gut-based anxiety — the kind that doesn't feel like "butterflies" anymore. It's a free, open tool for anyone who needs a quiet place to come back to themselves.</div>
+      <div class="about-note">🌿 Regulate is not a medical app. If you are struggling, please reach out to a therapist or counsellor. You deserve real support.</div>
+    </div>
+
+    <div class="card">
+      <div class="about-heading">Why this <em>works</em></div>
+      <div class="science-item"><div class="science-icon">🧠</div><div class="science-text"><strong>The gut-brain axis</strong>Your gut and brain are connected by the vagus nerve. This is why anxiety lives in your stomach — it's not imaginary, it's wiring.</div></div>
+      <div class="science-item"><div class="science-icon">💨</div><div class="science-text"><strong>Why breathing helps</strong>A long exhale activates the parasympathetic nervous system ("rest and digest"), directly counteracting the fight-or-flight response.</div></div>
+      <div class="science-item"><div class="science-icon">🦶</div><div class="science-text"><strong>Why grounding works</strong>Sensory anchoring floods the brain with present-moment data, interrupting the anticipatory anxiety loop.</div></div>
+      <div class="science-item"><div class="science-icon">📓</div><div class="science-text"><strong>Why journaling helps</strong>Writing about emotions reduces activity in the amygdala and builds pattern recognition over time.</div></div>
+    </div>
+  </div>
+</div><!-- /.app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let streak       = parseInt(localStorage.getItem('reg_streak') || '0');
+let lastCheckin  = localStorage.getItem('reg_lastCheckin') || null;
+let entries      = JSON.parse(localStorage.getItem('reg_entries')  || '[]');
+let checkins     = JSON.parse(localStorage.getItem('reg_checkins') || '[]');
+let userName     = localStorage.getItem('reg_name') || '';
+let journalPin   = localStorage.getItem('reg_pin') || '';   // stored as plain string (4 digits)
+let journalUnlocked = !journalPin;                           // unlocked if no PIN set
+let notifEnabled = localStorage.getItem('reg_notif') === '1';
+let reminderTime = localStorage.getItem('reg_reminderTime') || '08:00';
+let selectedFeeling = null;
+let breathActive = false, breathTimer = null;
+let currentPattern = { in:4, hold:0, out:6 };
+let obStep = 0;
+// PIN flow state
+let pinBuffer = '';
+let pinMode = 'unlock'; // 'unlock' | 'set-new' | 'confirm-new'
+let pinNewTemp = '';
+
+// ══════════════════════════════════════════
+//  ONBOARDING
+// ══════════════════════════════════════════
+if (localStorage.getItem('reg_onboarded')) {
+  document.getElementById('onboarding').classList.add('hidden');
+}
+function obNext() {
+  // Save name from slide 2 before moving on
+  if (obStep === 2) {
+    const n = document.getElementById('obNameInput').value.trim();
+    if (n) { userName = n; localStorage.setItem('reg_name', n); }
+  }
+  obStep++;
+  if (obStep >= 4) { finishOnboarding(); return; }
+  document.querySelectorAll('.ob-slide').forEach((s,i) => s.classList.toggle('active', i===obStep));
+  document.querySelectorAll('.ob-dot').forEach((d,i) => d.classList.toggle('active', i===obStep));
+  if (obStep === 3) document.getElementById('obBtn').textContent = 'Get started';
+}
+function finishOnboarding() {
+  const n = document.getElementById('obNameInput').value.trim();
+  if (n && !userName) { userName = n; localStorage.setItem('reg_name', n); }
+  localStorage.setItem('reg_onboarded','1');
+  document.getElementById('onboarding').classList.add('hidden');
+  applyName();
+}
+
+// ══════════════════════════════════════════
+//  NAME
+// ══════════════════════════════════════════
+function applyName() {
+  const greet = document.getElementById('checkinGreeting');
+  const tagline = document.getElementById('mainTagline');
+  if (userName) {
+    const hr = new Date().getHours();
+    const tod = hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening';
+    greet.innerHTML = `Good ${tod}, <em>${userName}</em>. How is your stomach?`;
+    tagline.textContent = `hello, ${userName}`;
+  }
+  const ni = document.getElementById('nameEditInput');
+  if (ni) ni.value = userName;
+}
+function saveName() {
+  userName = document.getElementById('nameEditInput').value.trim();
+  localStorage.setItem('reg_name', userName);
+  applyName();
+  showToast('Name updated');
+}
+
+// ══════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name==='journal') openJournal();
+  if (name==='checkin') renderMoodChart();
+  if (name==='settings') initSettings();
+}
+
+// ══════════════════════════════════════════
+//  CHECK-IN
+// ══════════════════════════════════════════
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (lastCheckin !== today) {
+    const yesterday = new Date(Date.now()-86400000).toDateString();
+    streak = (lastCheckin===yesterday) ? streak+1 : 1;
+    localStorage.setItem('reg_streak', streak);
+    lastCheckin = today;
+    localStorage.setItem('reg_lastCheckin', today);
+  }
+  document.getElementById('streakNum').textContent = streak;
+  const msgs = ['Keep showing up 🌱','You came back. That matters 🌿','Consistency is care 💚',`${streak} days strong 🌾`];
+  document.getElementById('streakMessage').textContent = streak > 3 ? `${streak} days — you're building something real 🌿` : msgs[Math.min(streak-1,3)] || msgs[0];
+}
+function selectFeeling(btn, mood, emoji) {
+  document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedFeeling = mood;
+  const ring = document.getElementById('stomachRing');
+  ring.className = 'stomach-ring '+(['calm','mild'].includes(mood)?'calm':'tense');
+  ring.querySelector('.stomach-inner').textContent = emoji;
+  haptic('light');
+}
+function saveCheckin() {
+  if (!selectedFeeling) { showToast("Please select how you're feeling first"); return; }
+  updateStreak();
+  const today = new Date().toISOString().split('T')[0];
+  checkins = checkins.filter(c => c.date!==today);
+  checkins.push({ date:today, mood:selectedFeeling });
+  if (checkins.length>60) checkins=checkins.slice(-60);
+  localStorage.setItem('reg_checkins', JSON.stringify(checkins));
+  renderMoodChart();
+  showToast('Check-in saved 🌿');
+  haptic('medium');
+  document.getElementById('checkinNote').value='';
+  document.querySelectorAll('.feeling-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('streakNum').textContent = streak;
+  document.getElementById('stomachRing').className='stomach-ring';
+  document.getElementById('stomachRing').querySelector('.stomach-inner').textContent='🌿';
+  selectedFeeling=null;
+}
+
+// ══════════════════════════════════════════
+//  MOOD CHART
+// ══════════════════════════════════════════
+const moodH  = {calm:100,mild:70,tense:45,spike:20};
+const moodCl = {calm:'calm',mild:'mild',tense:'tense',spike:'spike'};
+function renderMoodChart() {
+  const chart = document.getElementById('moodChart');
+  const days = [];
+  for (let i=6;i>=0;i--) {
+    const d = new Date(Date.now()-i*86400000);
+    const key = d.toISOString().split('T')[0];
+    const label = d.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,2);
+    const rec = checkins.find(c=>c.date===key);
+    days.push({label, mood:rec?rec.mood:null});
+  }
+  chart.innerHTML = days.map(d=>{
+    const cls=d.mood?moodCl[d.mood]:'none';
+    const h=d.mood?moodH[d.mood]:8;
+    return `<div class="chart-col"><div class="chart-bar-wrap"><div class="chart-bar ${cls}" style="height:${h}%"></div></div><div class="chart-label">${d.label}</div></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  BREATHING
+// ══════════════════════════════════════════
+function selectPattern(btn) {
+  document.querySelectorAll('.pattern-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentPattern={in:parseInt(btn.dataset.in),hold:parseInt(btn.dataset.hold),out:parseInt(btn.dataset.out)};
+  if (breathActive) stopBreath();
+}
+function toggleBreath() { breathActive?stopBreath():startBreath(); }
+function stopBreath() {
+  breathActive=false;
+  if (breathTimer){clearTimeout(breathTimer);breathTimer=null;}
+  document.getElementById('breathBtn').textContent='Begin';
+  document.getElementById('breathPhase').textContent='ready';
+  document.getElementById('breathCount').textContent='—';
+  document.getElementById('breathCircle').className='breath-ring-inner';
+  document.getElementById('breathInstruction').textContent='Press start and breathe with the circle. The long exhale is the most important part.';
+}
+function startBreath() {
+  breathActive=true;
+  document.getElementById('breathBtn').textContent='Stop';
+  runPhase('in',currentPattern.in);
+}
+function runPhase(phase,duration) {
+  if (!breathActive) return;
+  const circle=document.getElementById('breathCircle');
+  const phaseEl=document.getElementById('breathPhase');
+  const countEl=document.getElementById('breathCount');
+  const instrEl=document.getElementById('breathInstruction');
+  circle.className='breath-ring-inner';
+  void circle.offsetWidth;
+  circle.style.setProperty('--b-in',currentPattern.in+'s');
+  circle.style.setProperty('--b-out',currentPattern.out+'s');
+  if (phase==='in') {
+    phaseEl.textContent='inhale'; instrEl.textContent='Breathe in slowly through your nose...';
+    circle.classList.add('expanding'); haptic('light');
+    countDown(duration,countEl,()=>currentPattern.hold>0?runPhase('hold',currentPattern.hold):runPhase('out',currentPattern.out));
+  } else if (phase==='hold') {
+    phaseEl.textContent='hold'; instrEl.textContent='Hold gently...';
+    circle.classList.add('holding'); haptic('light');
+    countDown(currentPattern.hold,countEl,()=>runPhase('out',currentPattern.out));
+  } else {
+    phaseEl.textContent='exhale'; instrEl.textContent='Breathe out slowly... let the stomach soften.';
+    circle.classList.add('contracting'); haptic('light');
+    countDown(duration,countEl,()=>{if(breathActive)runPhase('in',currentPattern.in);});
+  }
+}
+function countDown(secs,el,cb) {
+  el.textContent=secs;
+  if (secs<=0){cb();return;}
+  breathTimer=setTimeout(()=>countDown(secs-1,el,cb),1000);
+}
+
+// ══════════════════════════════════════════
+//  GROUNDING
+// ══════════════════════════════════════════
+function toggleStep(el){el.classList.toggle('done');haptic('light');}
+
+// ══════════════════════════════════════════
+//  JOURNAL + PIN
+// ══════════════════════════════════════════
+function openJournal() {
+  if (journalPin && !journalUnlocked) {
+    document.getElementById('journalLocked').style.display='block';
+    document.getElementById('journalUnlocked').style.display='none';
+  } else {
+    document.getElementById('journalLocked').style.display='none';
+    document.getElementById('journalUnlocked').style.display='block';
+    updateLockToggleBtn();
+    renderEntries();
+  }
+}
+function updateLockToggleBtn() {
+  const btn = document.getElementById('lockToggleBtn');
+  if (!btn) return;
+  btn.textContent = journalPin ? '🔐 Change PIN' : '🔓 Set PIN lock';
+}
+function handleLockToggle() {
+  if (journalPin) {
+    showPinOverlay('change');
+  } else {
+    showPinOverlay('set-new');
+  }
+}
+
+// PIN overlay
+function showPinOverlay(mode) {
+  pinMode = mode;
+  pinBuffer = '';
+  pinNewTemp = '';
+  updatePinDots();
+  document.getElementById('pinError').textContent='';
+  const title = document.getElementById('pinTitle');
+  const sub   = document.getElementById('pinSub');
+  const forgot = document.getElementById('pinForgot');
+  if (mode==='unlock') {
+    title.innerHTML='Journal is <em>locked</em>';
+    sub.textContent='Enter your 4-digit PIN to continue';
+    forgot.style.display='block';
+  } else if (mode==='set-new' || mode==='change') {
+    title.innerHTML='Create a <em>PIN</em>';
+    sub.textContent='Choose a 4-digit PIN to protect your journal';
+    forgot.style.display='none';
+  } else if (mode==='confirm-new') {
+    title.innerHTML='Confirm your <em>PIN</em>';
+    sub.textContent='Enter the same PIN again to confirm';
+    forgot.style.display='none';
+  }
+  document.getElementById('pinOverlay').classList.remove('hidden');
+}
+function hidePinOverlay() {
+  document.getElementById('pinOverlay').classList.add('hidden');
+  pinBuffer=''; pinNewTemp='';
+  updatePinDots();
+}
+function pinKey(digit) {
+  if (pinBuffer.length>=4) return;
+  pinBuffer += digit;
+  updatePinDots();
+  haptic('light');
+  if (pinBuffer.length===4) setTimeout(processPinSubmit,120);
+}
+function pinDel() {
+  pinBuffer = pinBuffer.slice(0,-1);
+  updatePinDots();
+}
+function updatePinDots() {
+  for(let i=0;i<4;i++) {
+    document.getElementById('pd'+i).classList.toggle('filled', i<pinBuffer.length);
+  }
+}
+function processPinSubmit() {
+  if (pinMode==='unlock') {
+    if (pinBuffer===journalPin) {
+      journalUnlocked=true;
+      hidePinOverlay();
+      openJournal();
+      showToast('Journal unlocked 🔓');
+    } else {
+      document.getElementById('pinError').textContent='Incorrect PIN. Try again.';
+      pinBuffer=''; updatePinDots(); haptic('heavy');
+    }
+  } else if (pinMode==='set-new' || pinMode==='change') {
+    pinNewTemp = pinBuffer;
+    pinBuffer = '';
+    updatePinDots();
+    showPinOverlay('confirm-new');
+  } else if (pinMode==='confirm-new') {
+    if (pinBuffer===pinNewTemp) {
+      journalPin = pinBuffer;
+      localStorage.setItem('reg_pin', journalPin);
+      journalUnlocked = true;
+      hidePinOverlay();
+      updateLockToggleBtn();
+      updatePinStatusText();
+      showToast('PIN set successfully 🔐');
+    } else {
+      document.getElementById('pinError').textContent="PINs don't match. Try again.";
+      pinBuffer=''; updatePinDots(); haptic('heavy');
+      setTimeout(()=>showPinOverlay('set-new'),1200);
+    }
+  }
+}
+function pinForgotFlow() {
+  if (confirm('Resetting your PIN will erase all journal entries. Continue?')) {
+    localStorage.removeItem('reg_pin');
+    localStorage.removeItem('reg_entries');
+    journalPin=''; journalUnlocked=true; entries=[];
+    hidePinOverlay();
+    openJournal();
+    showToast('PIN and entries cleared');
+  }
+}
+function openPinSettings() {
+  if (journalPin) {
+    showPinOverlay('change');
+  } else {
+    showPinOverlay('set-new');
+  }
+}
+function updatePinStatusText() {
+  const el = document.getElementById('pinStatusText');
+  const btn = document.getElementById('pinSettingsBtn');
+  if (!el) return;
+  if (journalPin) {
+    el.textContent='Active';
+    btn.textContent='Change PIN';
+  } else {
+    el.textContent='Not set';
+    btn.textContent='Set PIN';
+  }
+}
+
+// Lock again when navigating away
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (journalPin) journalUnlocked = false;
+  });
+});
+
+// Journal writing
+const prompts = [
+  '"What was happening just before the feeling arrived?"',
+  '"Where were you, and who was around you?"',
+  '"What thought crossed your mind right before the spike?"',
+  '"If the feeling could speak, what would it say it needs?"',
+  '"What has been sitting with you today, even quietly?"',
+  '"Is there something unresolved that your body might be holding?"',
+  '"What would feel like relief right now?"',
+  '"What did your body do when the feeling arrived?"',
+  '"Was there something you wanted to say but didn\'t?"',
+];
+let promptIdx=0;
+function refreshPrompt(){
+  promptIdx=(promptIdx+1)%prompts.length;
+  document.getElementById('journalPrompt').textContent=prompts[promptIdx];
+}
+function updateWordCount(){
+  const text=document.getElementById('journalText').value.trim();
+  const count=text?text.split(/\s+/).length:0;
+  document.getElementById('wordCount').textContent=count+' word'+(count!==1?'s':'');
+}
+function saveEntry(){
+  const text=document.getElementById('journalText').value.trim();
+  if(!text){showToast('Nothing to save yet');return;}
+  entries.unshift({
+    date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),
+    time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),
+    prompt:document.getElementById('journalPrompt').textContent,
+    text
+  });
+  if(entries.length>30)entries=entries.slice(0,30);
+  localStorage.setItem('reg_entries',JSON.stringify(entries));
+  document.getElementById('journalText').value='';
+  updateWordCount();
+  showToast('Entry saved 🌿');
+  haptic('medium');
+  renderEntries();
+}
+function renderEntries(){
+  const section=document.getElementById('entriesSection');
+  const list=document.getElementById('entriesList');
+  if(!entries.length){section.style.display='none';return;}
+  section.style.display='block';
+  list.innerHTML=entries.slice(0,7).map(e=>`
+    <div class="entry-item">
+      <div class="entry-date">${e.date} · ${e.time}</div>
+      <div class="entry-preview">${e.text.slice(0,120)}${e.text.length>120?'…':''}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  NOTIFICATIONS
+// ══════════════════════════════════════════
+async function toggleNotifications() {
+  const toggle = document.getElementById('notifToggle');
+  if (notifEnabled) {
+    // Turn off
+    notifEnabled = false;
+    localStorage.setItem('reg_notif','0');
+    toggle.classList.remove('on');
+    document.getElementById('reminderTimeRow').style.display='none';
+    document.getElementById('notifStatusText').textContent='Off';
+    showToast('Reminders turned off');
+    return;
+  }
+  // Request permission
+  if (!('Notification' in window)) {
+    showToast('Notifications not supported on this browser');
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') {
+    showToast('Notification permission denied');
+    document.getElementById('notifStatusText').textContent='Permission denied';
+    return;
+  }
+  notifEnabled = true;
+  localStorage.setItem('reg_notif','1');
+  toggle.classList.add('on');
+  document.getElementById('reminderTimeRow').style.display='flex';
+  document.getElementById('notifStatusText').textContent=`Daily at ${reminderTime}`;
+  scheduleNotification();
+  showToast('Reminder set for '+reminderTime+' 🌿');
+}
+
+function saveReminderTime() {
+  reminderTime = document.getElementById('reminderTime').value;
+  localStorage.setItem('reg_reminderTime', reminderTime);
+  document.getElementById('notifStatusText').textContent=`Daily at ${reminderTime}`;
+  if (notifEnabled) scheduleNotification();
+  showToast('Reminder time updated');
+}
+
+function scheduleNotification() {
+  if (!notifEnabled || !('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready.then(reg => {
+    const now = new Date();
+    const [h,m] = reminderTime.split(':').map(Number);
+    const target = new Date(now);
+    target.setHours(h,m,0,0);
+    if (target <= now) target.setDate(target.getDate()+1);
+    const delay = target - now;
+    if (reg.active) {
+      reg.active.postMessage({
+        type:'SCHEDULE_NOTIFICATION',
+        title:'Time to check in 🌿',
+        body:'How is your stomach feeling right now? Take a moment.',
+        delay
+      });
+    }
+  });
+}
+
+// ══════════════════════════════════════════
+//  SETTINGS INIT
+// ══════════════════════════════════════════
+function initSettings() {
+  document.getElementById('nameEditInput').value = userName;
+  const toggle = document.getElementById('notifToggle');
+  if (notifEnabled) {
+    toggle.classList.add('on');
+    document.getElementById('reminderTimeRow').style.display='flex';
+    document.getElementById('notifStatusText').textContent=`Daily at ${reminderTime}`;
+  } else {
+    toggle.classList.remove('on');
+    document.getElementById('reminderTimeRow').style.display='none';
+    document.getElementById('notifStatusText').textContent='Off';
+  }
+  document.getElementById('reminderTime').value = reminderTime;
+  updatePinStatusText();
+}
+
+// ══════════════════════════════════════════
+//  HAPTIC
+// ══════════════════════════════════════════
+function haptic(style){
+  try{if(navigator.vibrate)navigator.vibrate({light:[10],medium:[20],heavy:[40]}[style]||[10]);}catch(e){}
+}
+
+// ══════════════════════════════════════════
+//  RESET
+// ══════════════════════════════════════════
+function confirmReset(){
+  if(confirm('This will permanently delete all your check-ins, journal entries, and streak. Are you sure?')){
+    ['reg_streak','reg_lastCheckin','reg_entries','reg_checkins','reg_pin'].forEach(k=>localStorage.removeItem(k));
+    streak=0;lastCheckin=null;entries=[];checkins=[];journalPin='';journalUnlocked=true;
+    document.getElementById('streakNum').textContent='0';
+    renderMoodChart();
+    showToast('All data cleared');
+    initSettings();
+  }
+}
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+document.getElementById('streakNum').textContent=streak;
+renderMoodChart();
+applyName();
+if (notifEnabled) scheduleNotification();
+</script>
+
+<!-- SERVICE WORKER REGISTRATION -->
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    console.log('SW registered');
+  }).catch(err => console.log('SW error:', err));
+}
+</script>
+</body>
+</html>
